@@ -20,6 +20,8 @@ struct ContentView: View {
     private let cities: [CityMap] = [
         .init(
             name: "Delhi",
+            spotlightTitle: "Swift Delhi",
+            spotlightTagline: "City of chaos, chaat, and code-slinging champs.",
             overviewCenter: .init(latitude: 28.6139, longitude: 77.2090),
             overviewSpan: .init(latitudeDelta: 1.0, longitudeDelta: 1.0),
             focusCenter: .init(latitude: 28.6129, longitude: 77.2295),
@@ -27,6 +29,8 @@ struct ContentView: View {
         ),
         .init(
             name: "Mumbai",
+            spotlightTitle: "Swift Mumbai",
+            spotlightTagline: "Maximum city energy with vada pav-fueled commits.",
             overviewCenter: .init(latitude: 19.0760, longitude: 72.8777),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 18.9220, longitude: 72.8347),
@@ -34,52 +38,66 @@ struct ContentView: View {
         ),
         .init(
             name: "Ahmedabad",
+            spotlightTitle: "Swift Ahmedabad",
+            spotlightTagline: "Kites, khakras, and cricket chats between deploys.",
             overviewCenter: .init(latitude: 23.0225, longitude: 72.5714),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 23.0103, longitude: 72.5710),
-            focusSpan: .init(latitudeDelta: 0.0009, longitudeDelta: 0.0009)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         ),
         .init(
             name: "Chennai",
+            spotlightTitle: "Swift Chennai",
+            spotlightTagline: "Filter coffee mornings, bug fixes before the sea breeze.",
             overviewCenter: .init(latitude: 13.0827, longitude: 80.2707),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 13.0820, longitude: 80.2757),
-            focusSpan: .init(latitudeDelta: 0.0008, longitudeDelta: 0.0008)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         ),
         .init(
             name: "Bengaluru",
+            spotlightTitle: "Swift Bengaluru",
+            spotlightTagline: "Garden City hustle, startup muscle, zero chill.",
             overviewCenter: .init(latitude: 12.9716, longitude: 77.5946),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 12.9797, longitude: 77.5907),
-            focusSpan: .init(latitudeDelta: 0.0008, longitudeDelta: 0.0008)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         ),
         .init(
             name: "Hyderabad",
+            spotlightTitle: "Swift Hyderabad",
+            spotlightTagline: "Biryani heat, Charminar beats, relentless commits.",
             overviewCenter: .init(latitude: 17.3850, longitude: 78.4867),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 17.3616, longitude: 78.4747),
-            focusSpan: .init(latitudeDelta: 0.0008, longitudeDelta: 0.0008)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         ),
         .init(
             name: "Pune",
+            spotlightTitle: "Swift Pune",
+            spotlightTagline: "Student town vibes with sprints between monsoon showers.",
             overviewCenter: .init(latitude: 18.5204, longitude: 73.8567),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 18.5195, longitude: 73.8553),
-            focusSpan: .init(latitudeDelta: 0.0008, longitudeDelta: 0.0008)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         ),
         .init(
             name: "Kozhikode",
+            spotlightTitle: "Swift Kozhikode",
+            spotlightTagline: "Malabar breezes mixing chai, code, and backwater lore.",
             overviewCenter: .init(latitude: 11.2588, longitude: 75.7804),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 11.2488, longitude: 75.7840),
-            focusSpan: .init(latitudeDelta: 0.0008, longitudeDelta: 0.0008)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         ),
         .init(
             name: "Surat",
+            spotlightTitle: "Swift Surat",
+            spotlightTagline: "Diamond cutters by day, pixel polishers by night.",
             overviewCenter: .init(latitude: 21.1702, longitude: 72.8311),
             overviewSpan: .init(latitudeDelta: 0.8, longitudeDelta: 0.8),
             focusCenter: .init(latitude: 21.1704, longitude: 72.8316),
-            focusSpan: .init(latitudeDelta: 0.0008, longitudeDelta: 0.0008)
+            focusSpan: .init(latitudeDelta: 0.0005, longitudeDelta: 0.0005)
         )
     ]
 
@@ -87,6 +105,8 @@ struct ContentView: View {
     @State private var boltPulse = false
     @State private var animationOpacity = 1.0
     @State private var selectedCityIndex = 0
+    @State private var mapAnimationTrigger = 0
+    @State private var didTriggerPickerAnimation = false
     @State private var boltCollapsed = true
     @State private var boltBounceAmount: CGFloat = 0
     @State private var textBounceAmount: CGFloat = 0
@@ -171,8 +191,16 @@ struct ContentView: View {
                 ForEach(cities.indices, id: \.self) { index in
                     CityMapView(
                         city: cities[index],
-                        isActive: index == selectedCityIndex
+                        isActive: index == selectedCityIndex,
+                        animationTrigger: mapAnimationTrigger
                     )
+                    .overlay(alignment: .bottom) {
+                        SpotlightView(
+                            title: cities[index].spotlightTitle,
+                            tagline: cities[index].spotlightTagline
+                        )
+                        .padding(.bottom, 72)
+                    }
                     .ignoresSafeArea()
                     .tag(index)
                 }
@@ -197,6 +225,12 @@ struct ContentView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .allowsHitTesting(false)
         }
+        .onAppear {
+            guard !didTriggerPickerAnimation else { return }
+            didTriggerPickerAnimation = true
+            triggerMapAnimation()
+        }
+        .onChangeCompat(of: selectedCityIndex, perform: triggerMapAnimation)
     }
 
     private func startLetsGoSequence() {
@@ -236,6 +270,10 @@ struct ContentView: View {
             boltPulse = false
         }
     }
+
+    private func triggerMapAnimation() {
+        mapAnimationTrigger += 1
+    }
 }
 
 extension ContentView {
@@ -264,23 +302,66 @@ extension ContentView {
 
 private struct CityMap {
     let name: String
+    let spotlightTitle: String
+    let spotlightTagline: String
     let overviewRegion: MKCoordinateRegion
     let focusRegion: MKCoordinateRegion
 
     init(name: String,
+         spotlightTitle: String,
+         spotlightTagline: String,
          overviewCenter: CLLocationCoordinate2D,
          overviewSpan: MKCoordinateSpan,
          focusCenter: CLLocationCoordinate2D,
          focusSpan: MKCoordinateSpan) {
         self.name = name
+        self.spotlightTitle = spotlightTitle
+        self.spotlightTagline = spotlightTagline
         self.overviewRegion = .init(center: overviewCenter, span: overviewSpan)
         self.focusRegion = .init(center: focusCenter, span: focusSpan)
+    }
+}
+
+private struct SpotlightView: View {
+    let title: String
+    let tagline: String
+    let imageName: String
+
+    init(title: String, tagline: String, imageName: String = "delhi-logo") {
+        self.title = title
+        self.tagline = tagline
+        self.imageName = imageName
+    }
+
+    var body: some View {
+        HStack(spacing: 16) {
+            Image(imageName)
+                .resizable()
+                .scaledToFit()
+                .frame(width: 72, height: 72)
+                .clipShape(.circle)
+
+            VStack(alignment: .leading, spacing: 6) {
+                Text(title)
+                    .font(.title3.bold())
+                    .foregroundStyle(.black.opacity(0.85))
+
+                Text(tagline)
+                    .font(.callout.weight(.semibold))
+                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(.black.opacity(0.75))
+            }
+        }
+        .padding(.vertical, 20)
+        .padding(.horizontal, 28)
+        .glassEffect(.regular, in: .rect(cornerRadius: 20))
     }
 }
 
 private struct CityMapView: UIViewRepresentable {
     let city: CityMap
     let isActive: Bool
+    let animationTrigger: Int
 
     func makeCoordinator() -> Coordinator {
         Coordinator()
@@ -299,12 +380,10 @@ private struct CityMapView: UIViewRepresentable {
         context.coordinator.mapView = mapView
 
         if isActive {
-            animateFocusIfNeeded(on: mapView, coordinator: context.coordinator)
+            startSequenceIfNeeded(on: mapView, coordinator: context.coordinator)
         } else {
-            context.coordinator.isShowingFocus = false
-            context.coordinator.isRotating = false
-            context.coordinator.stopContinuousRotation()
-            mapView.layer.removeAllAnimations()
+            context.coordinator.lastAnimationTrigger = -1
+            resetAnimation(on: mapView, coordinator: context.coordinator)
             mapView.setCamera(camera(for: city.overviewRegion, pitch: 25), animated: false)
         }
     }
@@ -322,24 +401,50 @@ private struct CityMapView: UIViewRepresentable {
         mapView.isUserInteractionEnabled = true
     }
 
-    private func animateFocusIfNeeded(on mapView: MKMapView, coordinator: Coordinator) {
-        guard !coordinator.isShowingFocus else { return }
-        coordinator.isShowingFocus = true
+    private func startSequenceIfNeeded(on mapView: MKMapView, coordinator: Coordinator) {
+        guard needsNewSequence(coordinator: coordinator) else { return }
+        coordinator.lastAnimationTrigger = animationTrigger
+        runSequence(on: mapView, coordinator: coordinator)
+    }
 
+    private func needsNewSequence(coordinator: Coordinator) -> Bool {
+        coordinator.lastAnimationTrigger != animationTrigger
+    }
+
+    private func runSequence(on mapView: MKMapView, coordinator: Coordinator) {
+        resetAnimation(on: mapView, coordinator: coordinator)
         mapView.setCamera(camera(for: city.overviewRegion, pitch: 25), animated: false)
 
-        let delay = 0.3
+        let triggerID = animationTrigger
+        let preZoomDelay: TimeInterval = 0.35
         let zoomDuration: CFTimeInterval = 45
-        coordinator.stopContinuousRotation()
-        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-            CATransaction.begin()
-            CATransaction.setAnimationDuration(zoomDuration)
-            CATransaction.setCompletionBlock {
-                startRotationIfNeeded(on: mapView, coordinator: coordinator)
+
+        DispatchQueue.main.async { [weak mapView] in
+            guard let mapView else { return }
+            guard coordinator.lastAnimationTrigger == triggerID else { return }
+
+            DispatchQueue.main.asyncAfter(deadline: .now() + preZoomDelay) {
+                guard coordinator.lastAnimationTrigger == triggerID else { return }
+                coordinator.isShowingFocus = true
+
+                CATransaction.begin()
+                CATransaction.setAnimationDuration(zoomDuration)
+                CATransaction.setCompletionBlock { [weak mapView] in
+                    guard coordinator.lastAnimationTrigger == triggerID else { return }
+                    guard let mapView else { return }
+                    startRotationIfNeeded(on: mapView, coordinator: coordinator)
+                }
+                mapView.setCamera(camera(for: city.focusRegion, pitch: 60), animated: true)
+                CATransaction.commit()
             }
-            mapView.setCamera(camera(for: city.focusRegion, pitch: 60), animated: true)
-            CATransaction.commit()
         }
+    }
+
+    private func resetAnimation(on mapView: MKMapView, coordinator: Coordinator) {
+        coordinator.isShowingFocus = false
+        coordinator.isRotating = false
+        coordinator.stopContinuousRotation()
+        mapView.layer.removeAllAnimations()
     }
 
     private func camera(for region: MKCoordinateRegion, pitch: CGFloat) -> MKMapCamera {
@@ -359,6 +464,7 @@ private struct CityMapView: UIViewRepresentable {
     final class Coordinator: NSObject {
         var isShowingFocus = false
         var isRotating = false
+        var lastAnimationTrigger = -1
         weak var mapView: MKMapView?
         var displayLink: CADisplayLink?
         var lastRotationTimestamp: CFTimeInterval?
